@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر الأناقة | أزياء راقية وتشكيلة عصرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">A</span>
+        <div>
+          <strong>متجر الأناقة</strong>
+          <small>أزياء مختارة بعناية</small>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#collection">التشكيلة</a>
+        <a href="#features">مميزاتنا</a>
+        <a href="#how-it-works">طريقة الطلب</a>
+      </nav>
+
+      <a href="#collection" class="btn btn-gold">تصفح القطع</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <span class="pill-tag">تشكيلة الموسم الجديدة • متوفرة الآن</span>
+        <h1>أناقة تليق بحضورك<br />بجودة عالية وأسعار مدروسة</h1>
+        <p>
+          اكتشف أحدث قطع الملابس المتوفرة حالياً في متجرنا. يمكنك طلب القطعة لتصلك لباب المنزل، أو حجزها باسمك لمعاينتها وقياسها في المحل قبل الشراء.
+        </p>
+        <div class="hero-actions">
+          <a href="#collection" class="btn btn-primary">استعرض التشكيلة المتوفرة</a>
+          <a href="#how-it-works" class="btn btn-outline">كيف أطلب أو أحجز؟</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-stat">
+          <span class="dot-live"></span>
+          <div>
+            <strong>تحديث مباشر للمخزون</strong>
+            <p>كل قطعة تظهر هنا متوفرة فعلياً وجاهزة للتسليم أو الحجز الفوري.</p>
+          </div>
+        </div>
+        <div class="hero-highlights">
+          <div>
+            <strong>توصيل سريع</strong>
+            <span>الدفع عند الاستلام</span>
+          </div>
+          <div>
+            <strong>حجز للمعاينة</strong>
+            <span>جرّب القطعة في المحل</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="collection" class="collection-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sub-label">المعروض حالياً في المتجر</span>
+          <h2>أحدث قطع الملابس</h2>
+        </div>
+
+        <div class="filter-bar">
+          <input
+            type="search"
+            id="search-input"
+            placeholder="ابحث عن قطعة، لون، أو نوع..."
+            aria-label="بحث عن منتج"
+          />
+          <select id="stock-filter" aria-label="تصفية حسب التوفر">
+            <option value="all">جميع القطع</option>
+            <option value="available">المتوفر فقط</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="products-status" class="status-box">جاري تحميل التشكيلة المتوفرة...</div>
+      <div id="products-grid" class="products-grid"></div>
+    </div>
+  </section>
+
+  <section id="features" class="features-section">
+    <div class="container">
+      <div class="center-head">
+        <span class="sub-label">تجربة تسوق مريحة</span>
+        <h2>لماذا يفضل الزبائن الطلب من متجرنا؟</h2>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-num">01</div>
+          <h3>خامات مختارة بعناية</h3>
+          <p>ننتقي قطع الملابس بعناية من حيث جودة القماش، دقة الخياطة، وتناسق المقاسات.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-num">02</div>
+          <h3>حجز مسبق أو توصيل</h3>
+          <p>اختر بين استلام طلبك عبر التوصيل أو حجز القطعة باسمك لزيارة المحل ومعاينتها.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-num">03</div>
+          <h3>تأكيد سريع ومباشر</h3>
+          <p>بمجرد إرسال طلبك يصل فوراً لإدارة المتجر ونتواصل معك لتأكيد المقاس والتسليم.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works" class="steps-section">
+    <div class="container">
+      <div class="steps-box">
+        <div>
+          <span class="sub-label" style="color:#facc15;">بكل بساطة</span>
+          <h2>اطلب قطعتك في 3 خطوات</h2>
+        </div>
+        <div class="steps-list">
+          <div class="step-item"><span>1</span> اختر القطعة التي تناسبك من القائمة أعلاه</div>
+          <div class="step-item"><span>2</span> اضغط على زر "اطلب أو احجز للمعاينة"</div>
+          <div class="step-item"><span>3</span> أدخل اسمك ورقم هاتفك وسنتصل بك فوراً</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>متجر الأناقة</strong>
+        <p>جميع الحقوق محفوظة © 2026 — جودة، أناقة، وثقة.</p>
+      </div>
+      <a href="#collection" class="footer-top">العودة للأعلى ↑</a>
+    </div>
+  </footer>
+
+  <!-- نافذة تكبير الصورة وتفاصيل القطعة -->
+  <div id="preview-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="preview-backdrop"></div>
+    <div class="modal-card preview-card">
+      <button type="button" id="close-preview" class="close-btn" aria-label="إغلاق">×</button>
+      <div id="preview-img-box" class="preview-img-box"></div>
+      <div class="preview-details">
+        <span id="preview-stock-tag" class="modal-tag">متوفر</span>
+        <h3 id="preview-title">اسم القطعة</h3>
+        <p id="preview-price" class="modal-price">0 دج</p>
+        <p class="preview-note">
+          يمكنك طلب هذه القطعة ليتم توصيلها إليك، أو حجزها باسمك لمعاينتها وقياسها في المحل.
+        </p>
+        <button type="button" id="preview-order-btn" class="btn btn-primary btn-block">
+          اطلب أو احجز للمعاينة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الطلب والحجز -->
+  <div id="order-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <button type="button" id="close-modal" class="close-btn" aria-label="إغلاق">×</button>
+      <span class="modal-tag">طلب أو حجز قطعة</span>
+      <h3 id="modal-product-title">اسم القطعة</h3>
+      <p id="modal-product-price" class="modal-price">0 دج</p>
+
+      <form id="order-form" class="modal-form">
+        <div class="form-group">
+          <label for="customer-name">الاسم الكامل</label>
+          <input type="text" id="customer-name" placeholder="أدخل اسمك الكريم" required />
+        </div>
+
+        <div class="form-group">
+          <label for="customer-phone">رقم الهاتف</label>
+          <input type="tel" id="customer-phone" placeholder="مثال: 0550123456" required />
+        </div>
+
+        <div class="form-group">
+          <label for="order-type">طريقة الاستلام المفضلة</label>
+          <select id="order-type">
+            <option value="توصيل">توصيل إلى العنوان</option>
+            <option value="حجز للمعاينة في المحل">حجز للمعاينة في المحل</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="customer-notes">المقاس المطلوب أو ملاحظة (اختياري)</label>
+          <input type="text" id="customer-notes" placeholder="مثال: مقاس L أو اللون الأسود" />
+        </div>
+
+        <button type="submit" id="submit-order-btn" class="btn btn-primary btn-block">
+          تأكيد وإرسال الطلب الآن
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-msg" class="toast hidden"></div>
+
+  <script src="store-app.js"></script>
+</body>
+</html>

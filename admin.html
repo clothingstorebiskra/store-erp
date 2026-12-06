@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة | نظام إدارة المتجر ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+  <style>
+    :root {
+      --navy-950: #091124;
+      --navy-900: #0f1b38;
+      --navy-800: #16254a;
+      --gold-500: #d4a017;
+      --gold-400: #eab308;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #059669;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .hidden { display: none !important; }
+
+    /* شاشة قفل الدخول */
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top left, #1e3264 0%, var(--navy-950) 75%);
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 410px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .lock-badge {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+      color: var(--gold-400);
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lock-card h2 { margin: 0 0 6px; font-size: 21px; color: var(--navy-950); }
+    .lock-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .lock-form { display: flex; flex-direction: column; gap: 12px; text-align: right; }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(9, 17, 36, 0.2);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 12px; }
+    .topbar-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--gold-400); color: var(--navy-950);
+      font-weight: 900; display: flex; align-items: center; justify-content: center;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; }
+    .topbar small { color: #cbd5e1; font-size: 12px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 15px;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex;
+      align-items: center; gap: 6px; transition: 0.2s;
+    }
+    .btn-gold { background: var(--gold-400); color: var(--navy-950); }
+    .btn-primary { background: var(--navy-900); color: #fff; }
+    .btn-primary:hover { background: var(--navy-800); }
+    .btn-outline { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-bad { background: var(--bad); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 20px; }
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      background: var(--card); padding: 8px; border-radius: var(--radius);
+      border: 1px solid var(--border); margin-bottom: 22px;
+    }
+    .tab-btn {
+      padding: 10px 16px; border-radius: 11px; border: none;
+      background: transparent; color: var(--muted); font-family: inherit;
+      font-weight: 800; font-size: 14px; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy-900); color: #fff; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .stat-card span { font-size: 13px; color: var(--muted); font-weight: 700; }
+    .stat-card strong { display: block; font-size: 22px; font-weight: 900; margin-top: 6px; color: var(--navy-950); }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; margin-bottom: 22px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .panel h2 { margin: 0 0 16px; font-size: 18px; font-weight: 800; color: var(--navy-950); }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px; align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 700; }
+    .field input, .field select {
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-family: inherit; font-size: 14px; background: #fff;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
+    th { background: #f8fafc; color: var(--navy-950); font-weight: 800; }
+    .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 800;
+    }
+    .pill-new { background: #fef3c7; color: #92400e; }
+    .pill-done { background: #d1fae5; color: #065f46; }
+    .pill-cancel { background: #fee2e2; color: #991b1b; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: var(--navy-950); color: #fff; border: 1px solid var(--gold-400);
+      padding: 12px 20px; border-radius: 12px; font-weight: 700; z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة قفل لوحة الإدارة -->
+  <div id="admin-lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-badge">🔒</div>
+      <h2>دخول لوحة الإدارة</h2>
+      <p>أدخل كلمة السر الخاصة بالمالك للوصول إلى النظام</p>
+      <form id="login-form" class="lock-form">
+        <div class="field">
+          <label for="login-password">كلمة السر</label>
+          <input type="password" id="login-password" placeholder="أدخل كلمة السر" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="justify-content:center;padding:11px;">دخول</button>
+      </form>
+      <p style="margin-top:14px;margin-bottom:0;font-size:12px;color:#64748b;">
+        كلمة السر الافتراضية الأولية: <strong>1234</strong> (يمكن تغييرها فوراً بعد الدخول)
+      </p>
+    </div>
+  </div>
+
+  <!-- محتوى لوحة الإدارة بعد تسجيل الدخول -->
+  <div id="admin-app" class="hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-badge">ERP</div>
+        <div>
+          <h1>لوحة إدارة المتجر والمحاسبة</h1>
+          <small>متابعة المخزون، الطلبات الفورية، نقطة البيع، الأرباح، والمصاريف</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="sound-toggle-btn" class="btn btn-gold">🔔 تفعيل صوت الرنين</button>
+        <a href="index.html" target="_blank" class="btn btn-outline">عرض المتجر للزبائن ↗</a>
+        <button type="button" id="lock-admin-btn" class="btn btn-bad">🔒 قفل اللوحة</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span>إجمالي المبيعات</span>
+          <strong id="stat-sales">0 دج</strong>
+        </div>
+        <div class="stat-card">
+          <span>صافي الربح</span>
+          <strong id="stat-profit">0 دج</strong>
+        </div>
+        <div class="stat-card">
+          <span>إجمالي المصاريف</span>
+          <strong id="stat-expenses">0 دج</strong>
+        </div>
+        <div class="stat-card">
+          <span>قيمة المخزون (تكلفة)</span>
+          <strong id="stat-stock-value">0 دج</strong>
+        </div>
+        <div class="stat-card">
+          <span>الطلبات الجديدة</span>
+          <strong id="stat-new-orders">0</strong>
+        </div>
+      </section>
+
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="orders">طلبات الزبائن (<span id="tab-orders-count">0</span>)</button>
+        <button type="button" class="tab-btn" data-tab="products">المنتجات والمخزون</button>
+        <button type="button" class="tab-btn" data-tab="pos">نقطة البيع (POS)</button>
+        <button type="button" class="tab-btn" data-tab="expenses">المصاريف</button>
+        <button type="button" class="tab-btn" data-tab="zakat">الزكاة</button>
+        <button type="button" class="tab-btn" data-tab="security">كلمة السر</button>
+      </nav>
+
+      <!-- تبويب الطلبات -->
+      <section id="tab-orders" class="panel">
+        <h2>طلبات وحجوزات الزبائن الفورية</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم</th>
+                <th>الزبون</th>
+                <th>الهاتف</th>
+                <th>القطعة</th>
+                <th>النوع</th>
+                <th>ملاحظات</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- تبويب المنتجات -->
+      <section id="tab-products" class="panel hidden">
+        <h2 id="product-form-title">إضافة قطعة ملابس جديدة</h2>
+        <form id="product-form" class="form-grid" style="margin-bottom: 24px;">
+          <input type="hidden" id="edit-product-id" />
+          <div class="field">
+            <label for="prod-name">اسم القطعة</label>
+            <input type="text" id="prod-name" placeholder="مثال: معطف شتوي أنيق" required />
+          </div>
+          <div class="field">
+            <label for="prod-cost">سعر التكلفة (دج)</label>
+            <input type="number" id="prod-cost" min="0" step="any" required />
+          </div>
+          <div class="field">
+            <label for="prod-price">سعر البيع للزبون (دج)</label>
+            <input type="number" id="prod-price" min="0" step="any" required />
+          </div>
+          <div class="field">
+            <label for="prod-qty">الكمية في المخزون</label>
+            <input type="number" id="prod-qty" min="0" required />
+          </div>
+          <div class="field">
+            <label for="prod-image">صورة القطعة</label>
+            <input type="file" id="prod-image" accept="image/*" />
+          </div>
+          <div class="field" style="flex-direction: row; gap: 8px;">
+            <button type="submit" id="save-product-btn" class="btn btn-primary">حفظ ونشر القطعة</button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-outline hidden" style="color:#0f172a;border-color:#cbd5e1;">إلغاء</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الصورة</th>
+                <th>القطعة</th>
+                <th>التكلفة</th>
+                <th>سعر البيع</th>
+                <th>المخزون</th>
+                <th>تحكم</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- تبويب نقطة البيع -->
+      <section id="tab-pos" class="panel hidden">
+        <h2>تسجيل عملية بيع مباشرة (POS)</h2>
+        <form id="pos-form" class="form-grid" style="margin-bottom: 24px;">
+          <div class="field">
+            <label for="pos-product">اختر القطعة</label>
+            <select id="pos-product" required></select>
+          </div>
+          <div class="field">
+            <label for="pos-size">المقاس (اختياري)</label>
+            <input type="text" id="pos-size" placeholder="M / L / XL" />
+          </div>
+          <div class="field">
+            <label for="pos-qty">الكمية المباعة</label>
+            <input type="number" id="pos-qty" min="1" value="1" required />
+          </div>
+          <div class="field">
+            <label for="pos-price">سعر البيع للوحدة (دج)</label>
+            <input type="number" id="pos-price" min="0" step="any" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-ok">إتمام البيع وخصم المخزون</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>القطعة</th>
+                <th>المقاس</th>
+                <th>الكمية</th>
+                <th>الإجمالي</th>
+                <th>صافي الربح</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="sales-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- تبويب المصاريف -->
+      <section id="tab-expenses" class="panel hidden">
+        <h2>إدارة المصاريف</h2>
+        <form id="expense-form" class="form-grid" style="margin-bottom: 24px;">
+          <div class="field">
+            <label for="exp-title">بيان المصروف</label>
+            <input type="text" id="exp-title" placeholder="مثال: إيجار المحل أو تغليف" required />
+          </div>
+          <div class="field">
+            <label for="exp-category">التصنيف</label>
+            <input type="text" id="exp-category" value="تشغيل" />
+          </div>
+          <div class="field">
+            <label for="exp-amount">المبلغ (دج)</label>
+            <input type="number" id="exp-amount" min="0" step="any" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary">إضافة مصروف</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>البيان</th>
+                <th>التصنيف</th>
+                <th>المبلغ</th>
+                <th>التاريخ</th>
+                <th>حذف</th>
+              </tr>
+            </thead>
+            <tbody id="expenses-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- تبويب الزكاة -->
+      <section id="tab-zakat" class="panel hidden">
+        <h2>حساب وسجل الزكاة (2.5%)</h2>
+        <div class="stats-grid" style="margin-bottom: 18px;">
+          <div class="stat-card">
+            <span>الوعاء الزكوي التقديري (المخزون + الأرباح)</span>
+            <strong id="zakat-base">0 دج</strong>
+          </div>
+          <div class="stat-card">
+            <span>مقدار الزكاة المستحقة (2.5%)</span>
+            <strong id="zakat-due">0 دج</strong>
+          </div>
+          <div class="stat-card">
+            <span>المدفوع من الزكاة</span>
+            <strong id="zakat-paid">0 دج</strong>
+          </div>
+        </div>
+
+        <form id="zakat-form" class="form-grid" style="margin-bottom: 24px;">
+          <div class="field">
+            <label for="zakat-amount">مبلغ دفعة الزكاة (دج)</label>
+            <input type="number" id="zakat-amount" min="1" step="any" required />
+          </div>
+          <div class="field">
+            <label for="zakat-note">ملاحظة</label>
+            <input type="text" id="zakat-note" placeholder="مثال: دفعة زكاة المال" />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-gold">تسجيل دفعة زكاة</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المبلغ</th>
+                <th>ملاحظة</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+            <tbody id="zakat-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- تبويب تغيير كلمة السر للمالك -->
+      <section id="tab-security" class="panel hidden">
+        <h2>تغيير كلمة السر الخاصة بالمالك</h2>
+        <p style="color:var(--muted);margin-top:0;font-size:14px;">
+          يمكن للمالك تعيين كلمة سر جديدة خاصة به في أي وقت، وستُحفظ مباشرة على هذا المتصفح.
+        </p>
+        <form id="password-form" class="form-grid" style="max-width:720px;">
+          <div class="field">
+            <label for="current-pass">كلمة السر الحالية</label>
+            <input type="password" id="current-pass" required />
+          </div>
+          <div class="field">
+            <label for="new-pass">كلمة السر الجديدة</label>
+            <input type="password" id="new-pass" minlength="4" required />
+          </div>
+          <div class="field">
+            <label for="confirm-pass">تأكيد كلمة السر الجديدة</label>
+            <input type="password" id="confirm-pass" minlength="4" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary">حفظ كلمة السر الجديدة</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <div id="admin-toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
